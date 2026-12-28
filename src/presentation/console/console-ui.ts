@@ -11,9 +11,10 @@ import {
 export function formatRecommendation(
   event: GameEvent<"game/recommendations">,
 ): string {
-  const { source, profile, message, evidence } = event.data;
+  const { source, profile, message, evidence, game } = event.data;
+  const jogo = game !== undefined ? ` · jogo: ${game}` : "";
   return [
-    `[${event.ts}ms] [${source}] (perfil: ${profile})`,
+    `[${event.ts}ms] [${source}] (perfil: ${profile}${jogo})`,
     `  ${message}`,
     `  evidência: ${evidence.wikiPage}`,
   ].join("\n");

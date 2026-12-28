@@ -1,0 +1,103 @@
+{
+  "sessionId": "sonic-completionist-demo",
+  "game": "sonic-the-hedgehog",
+  "entries": [
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "green-hill"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-1"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-1",
+        "exit": "special-stage",
+        "durationMs": 175000
+      }
+    },
+    {
+      "delayMs": 100,
+      "topic": "game/telemetry/inventory_opened",
+      "data": {
+        "reason": "collect"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-2"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-2",
+        "exit": "special-stage",
+        "durationMs": 185000
+      }
+    },
+    {
+      "delayMs": 100,
+      "topic": "game/telemetry/inventory_opened",
+      "data": {
+        "reason": "collect"
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "marble"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "marble-act-1"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "marble-act-1",
+        "exit": "normal",
+        "durationMs": 210000
+      }
+    },
+    {
+      "delayMs": 100,
+      "topic": "game/telemetry/inventory_opened",
+      "data": {
+        "reason": "collect"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "marble-act-2"
+      }
+    },
+    {
+      "delayMs": 100,
+      "topic": "game/telemetry/inventory_opened",
+      "data": {
+        "reason": "collect"
+      }
+    }
+  ]
+}

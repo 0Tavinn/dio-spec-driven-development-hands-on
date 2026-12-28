@@ -13,6 +13,11 @@ import { attachConsole } from "../presentation/console/console-ui.js";
 import { readFileSync } from "node:fs";
 import { type ChildProcess } from "node:child_process";
 import { parseFita, runPlaythrough } from "./playthrough-runner.js";
+import {
+  DEFAULT_GAME_SLUG,
+  GAME_DEFINITIONS,
+  findGameDefinition,
+} from "../domain/games/game-definition.js";
 
 const args = process.argv.slice(2);
 const argValue = (key: string, fallback: string): string => {
@@ -25,7 +30,15 @@ const argValue = (key: string, fallback: string): string => {
 };
 
 const fitaNome = argValue("fita", "casual");
+const jogoSlug = argValue("jogo", DEFAULT_GAME_SLUG);
 const speed = Number(argValue("speed", "1"));
+
+const jogo = findGameDefinition(jogoSlug);
+if (jogo === undefined) {
+  const conhecidos = GAME_DEFINITIONS.map((g) => g.slug).join(", ");
+  throw new Error(`jogo desconhecido "${jogoSlug}" — conhecidos: ${conhecidos}`);
+}
+const jogoAtual = jogo;
 
 async function demo(): Promise<void> {
   startBroker();
@@ -41,12 +54,19 @@ async function demo(): Promise<void> {
   attachConsole(bus, (line) => console.log(line));
 
   const json = readFileSync(
-    new URL(`./fitas/${fitaNome}.json`, import.meta.url),
+    new URL(`./fitas/${jogoAtual.slug}/${fitaNome}.json`, import.meta.url),
     "utf8",
   );
   const fita = parseFita(json);
+  if (fita.game !== jogoAtual.slug) {
+    throw new Error(
+      `fita "${fitaNome}" é do jogo "${fita.game}", não de "${jogoAtual.slug}"`,
+    );
+  }
 
-  console.log(`▶ Game Copilot — fita "${fitaNome}" (speed ${speed}x)\n`);
+  console.log(
+    `▶ Game Copilot — ${jogoAtual.name} · fita "${fitaNome}" (speed ${speed}x)\n`,
+  );
   const observer: ChildProcess = await startMqttxObserver();
   try {
     await runPlaythrough(fita, bus, { speed });

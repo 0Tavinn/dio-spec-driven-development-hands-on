@@ -4,6 +4,7 @@ import {
   type GameEvent,
   type GameTopic,
 } from "../domain/events/game-events.js";
+import { DEFAULT_GAME_SLUG } from "../domain/games/game-definition.js";
 
 export interface TimedEvent {
   event: GameEvent;
@@ -12,6 +13,8 @@ export interface TimedEvent {
 
 export interface Fita {
   sessionId: string;
+  /** Slug do jogo da sessão; fitas antigas sem o campo são do Mario. */
+  game: string;
   timed: TimedEvent[];
 }
 
@@ -31,11 +34,16 @@ function isTelemetryTopic(topic: unknown): topic is GameTopic {
 export function parseFita(json: string): Fita {
   const raw = JSON.parse(json) as {
     sessionId?: unknown;
+    game?: unknown;
     entries?: unknown;
   };
   if (typeof raw.sessionId !== "string" || raw.sessionId.length === 0) {
     throw new Error("fita: sessionId ausente");
   }
+  const game =
+    typeof raw.game === "string" && raw.game.length > 0
+      ? raw.game
+      : DEFAULT_GAME_SLUG;
   if (!Array.isArray(raw.entries)) {
     throw new Error("fita: entries deve ser uma lista");
   }
@@ -50,6 +58,7 @@ export function parseFita(json: string): Fita {
         type: topic,
         sessionId: raw.sessionId as string,
         ts: 0,
+        game,
         data: (record.data ?? {}) as Record<string, unknown>,
       } as unknown as GameEvent,
       delayMs: typeof (entry as { delayMs?: unknown }).delayMs === "number"
@@ -57,7 +66,7 @@ export function parseFita(json: string): Fita {
         : 0,
     };
   });
-  return { sessionId: raw.sessionId as string, timed };
+  return { sessionId: raw.sessionId as string, game, timed };
 }
 
 const sleep = (ms: number): Promise<void> =>
@@ -86,6 +95,7 @@ export async function runPlaythrough(
       type: event.type,
       sessionId: fita.sessionId,
       ts: elapsed,
+      game: fita.game,
       data: event.data,
     } as unknown as GameEvent);
     await bus.drain();
