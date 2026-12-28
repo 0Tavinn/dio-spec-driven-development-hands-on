@@ -15,6 +15,7 @@ Cada jogo tem uma pasta com o slug do título (`openwiki/<game-slug>/`), contend
 ## Estado atual
 
 - `super-mario-world/` — em construção (ingestão do detonado PC do Paulo + validação canônica via Super Mario Wiki).
+- `sonic-the-hedgehog/` — mundo curado completo (7 zonas, 19 atos, monitores, confrontos e Special Stages; detonado pt-BR + Sonic Wiki).
 
 ## Regras de conteúdo (obrigatórias)
 
@@ -26,3 +27,4 @@ Cada jogo tem uma pasta com o slug do título (`openwiki/<game-slug>/`), contend
 ## Vocabulário (por jogo)
 
 - **super-mario-world**: perfis `casual`, `completionist`, `speedrunner`; eventos `area_entered`, `level_started`, `level_completed`, `inventory_opened`, `boss_engaged`. **Avoid**: "quest", "batalha", "grafo tipado".
+- **sonic-the-hedgehog**: mesmos perfis e eventos; vocabulário próprio é zona/ato, monitor, anel gigante, Special Stage e Chaos Emerald. Saída não-normal é `special-stage`; `inventory_opened` com `collect` é monitor quebrado, com `check` é conferir anéis/tempo.

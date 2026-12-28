@@ -22,9 +22,12 @@ Esta wiki é a **base de conhecimento dos jogos** do Game Copilot: mundo, progre
 | Jogo | Pasta | Estado |
 |---|---|---|
 | Super Mario World | `super-mario-world/` | em construção — schema e mundo curado; entidades em ingestão |
+| Sonic the Hedgehog | `sonic-the-hedgehog/` | mundo curado completo — 7 zonas, 19 atos, monitores, confrontos, Special Stages |
 
 - **`super-mario-world/schema.md`** — os tipos de página (`area`, `level`, `switch-palace`, `power-up`, `boss`) e campos obrigatórios.
 - **`super-mario-world/world-map.md`** — áreas, gating (secret exits/keyholes/Switch Palaces), power-ups, bosses e fontes.
+- **`sonic-the-hedgehog/schema.md`** — os tipos de página do Sonic (`area`/`level`/`unlock`/`power-up`/`boss`) e campos obrigatórios.
+- **`sonic-the-hedgehog/world-map.md`** — zonas, gating de coleta (anel gigante com 50 anéis → Chaos Emeralds), monitores e confrontos.
 
 ## Como adicionar um jogo novo
 
