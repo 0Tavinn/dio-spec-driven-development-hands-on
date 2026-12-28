@@ -18,8 +18,10 @@ const REQUIRED = {
   area: ["id", "name", "order", "unlocks"],
   level: ["id", "name", "area", "kind", "exits", "prerequisites", "rewards", "boss"],
   "switch-palace": ["id", "name", "unlocks"],
+  unlock: ["id", "name", "unlocks"],
   "power-up": ["id", "name", "effect", "recommended-for"],
-  boss: ["id", "name", "castle", "defeated-unlocks"],
+  // A fase do confronto é `castle` (Mario) ou `arena` (Sonic); o loader exige uma das duas.
+  boss: ["id", "name", "defeated-unlocks"],
 };
 
 function walk(dir) {
