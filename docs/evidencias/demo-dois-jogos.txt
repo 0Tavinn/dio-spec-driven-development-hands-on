@@ -1,0 +1,58 @@
+Evidência da demo com os dois jogos — saída real do console de recomendações
+Capturada rodando o AppModule, o runner de fitas e o barramento MQTT reais
+(broker MQTT local; na máquina do curso o broker é o EMQX do compose.yaml,
+subido pelo próprio npm run demo). Comandos equivalentes:
+  npm run demo -- jogo=sonic-the-hedgehog fita=casual speed=20
+  npm run demo -- jogo=sonic-the-hedgehog fita=completionist speed=20
+  npm run demo -- jogo=sonic-the-hedgehog fita=speedrunner speed=20
+  npm run demo -- jogo=super-mario-world fita=casual speed=20
+
+$ npm run demo -- jogo=sonic-the-hedgehog fita=casual speed=20
+[200ms] [progression-advisor] (perfil: casual · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Green Hill Zone até o confronto com o Robotnik em Green Hill Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/green-hill.md
+[1450ms] [progression-advisor] (perfil: casual · jogo: sonic-the-hedgehog)
+  Boss em Green Hill Zone Act 3: leve Monitor de Escudo (Shield) — escudo que absorve um dano sem perder os anéis.
+  evidência: openwiki/sonic-the-hedgehog/power-ups/shield-monitor.md
+[1750ms] [progression-advisor] (perfil: casual · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Marble Zone até o confronto com o Robotnik em Marble Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/marble.md
+[3700ms] [progression-advisor] (perfil: casual · jogo: sonic-the-hedgehog)
+  Boss em Labyrinth Zone Act 3: leve Monitor de Escudo (Shield) — escudo que absorve um dano sem perder os anéis.
+  evidência: openwiki/sonic-the-hedgehog/power-ups/shield-monitor.md
+
+$ npm run demo -- jogo=sonic-the-hedgehog fita=completionist speed=20
+[200ms] [progression-advisor] (perfil: casual · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Green Hill Zone até o confronto com o Robotnik em Green Hill Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/green-hill.md
+[1200ms] [progression-advisor] (perfil: completionist · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Green Hill Zone até o confronto com o Robotnik em Green Hill Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/green-hill.md
+[1500ms] [progression-advisor] (perfil: completionist · jogo: sonic-the-hedgehog)
+  Falta a Special Stage (anel gigante) de Marble Zone Act 1 (requisito: 50 anéis ao passar pela placa) — é o que falta coletar nesta zona.
+  evidência: openwiki/sonic-the-hedgehog/levels/marble-act-1.md
+
+$ npm run demo -- jogo=sonic-the-hedgehog fita=speedrunner speed=20
+[200ms] [progression-advisor] (perfil: casual · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Green Hill Zone até o confronto com o Robotnik em Green Hill Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/green-hill.md
+[1100ms] [progression-advisor] (perfil: speedrunner · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Green Hill Zone até o confronto com o Robotnik em Green Hill Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/green-hill.md
+[1450ms] [progression-advisor] (perfil: speedrunner · jogo: sonic-the-hedgehog)
+  Boss em Green Hill Zone Act 3: leve Monitor de Escudo (Shield) — escudo que absorve um dano sem perder os anéis.
+  evidência: openwiki/sonic-the-hedgehog/power-ups/shield-monitor.md
+[1750ms] [progression-advisor] (perfil: speedrunner · jogo: sonic-the-hedgehog)
+  Próximo objetivo: progredir na zona Marble Zone até o confronto com o Robotnik em Marble Zone Act 3.
+  evidência: openwiki/sonic-the-hedgehog/areas/marble.md
+[2750ms] [progression-advisor] (perfil: speedrunner · jogo: sonic-the-hedgehog)
+  Boss em Marble Zone Act 3: leve Monitor de Escudo (Shield) — escudo que absorve um dano sem perder os anéis.
+  evidência: openwiki/sonic-the-hedgehog/power-ups/shield-monitor.md
+
+$ npm run demo -- jogo=super-mario-world fita=casual speed=20
+[0ms] [progression-advisor] (perfil: casual · jogo: super-mario-world)
+  Próximo objetivo: progredir na área Yoshi's Island até o castelo Iggy's Castle.
+  evidência: openwiki/super-mario-world/areas/yoshis-island.md
+[2200ms] [progression-advisor] (perfil: casual · jogo: super-mario-world)
+  A saída normal de Forest of Illusion 4 não progride — o caminho é a saída secreta, que leva a forest-secret-area.
+  evidência: openwiki/super-mario-world/levels/forest-of-illusion-4.md

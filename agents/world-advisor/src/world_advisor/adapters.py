@@ -20,7 +20,9 @@ from pydantic import BaseModel
 
 from .models import GameEvent
 
-GAME_WIKI_PREFIX = "openwiki/super-mario-world/"
+def game_wiki_prefix(game: str) -> str:
+    """O escopo do retrieval é a pasta do jogo da sessão na wiki."""
+    return f"openwiki/{game}/"
 DEFAULT_MODEL = "google/gemma-4-31b-it"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
@@ -52,13 +54,13 @@ class OpenRouterAdviceModel:
             )
         self._chat = chat.with_structured_output(AdviceSchema)
 
-    def generate(self, profile: str, pages: dict[str, str]) -> Any:
+    def generate(self, profile: str, pages: dict[str, str], game_name: str = "Super Mario World") -> Any:
         page_list = "\n".join(f"- {page}" for page in pages)
         system = (
             "Você é o WorldAdvisor do Game Copilot. Escreva a dica em português do Brasil, "
-            "curta e acionável. Perfil do jogador: {profile}. "
+            "curta e acionável. Jogo: {game}. Perfil do jogador: {profile}. "
             "Cite em wikiPage exatamente uma destas páginas, sem inventar caminhos:\n{pages}"
-        ).format(profile=profile, pages=page_list)
+        ).format(profile=profile, game=game_name, pages=page_list)
         context = "\n\n".join(f"### {page}\n{content}" for page, content in pages.items())
         return self._chat.invoke(
             [
@@ -153,7 +155,7 @@ class McpWikiRetriever:
         self._limit = limit
         self._sections: dict[str, list[str]] = {}
 
-    def search(self, query: str) -> list[str]:
+    def search(self, query: str, game: str = "super-mario-world") -> list[str]:
         result = self._caller.call(
             "openwiki_search",
             {"root": self._root, "query": query, "limit": self._limit},
@@ -161,7 +163,7 @@ class McpWikiRetriever:
         pages: list[str] = []
         for item in result.get("results", []):
             page, _, anchor = item["ref"][0].partition("#")
-            if not page.startswith(GAME_WIKI_PREFIX):
+            if not page.startswith(game_wiki_prefix(game)):
                 continue
             if page not in pages:
                 pages.append(page)

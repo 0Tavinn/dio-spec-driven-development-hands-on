@@ -1,6 +1,6 @@
 # WorldAdvisor
 
-Consumidor inteligente do Game Copilot: processo Python separado que assina `game/profile_changed`, consulta a prosa da wiki via MCP e publica uma dica em pt-BR em `game/recommendations` com `source: "world-advisor"` e `evidence.wikiPage` apontando para uma página efetivamente lida. As regras determinísticas (`PlayerProfiler`, `ProgressionAdvisor`) não mudam e não conhecem LLM.
+Consumidor inteligente do Game Copilot: processo Python separado que assina `game/profile_changed`, consulta a prosa da wiki via MCP e publica uma dica em pt-BR em `game/recommendations` com `source: "world-advisor"` e `evidence.wikiPage` apontando para uma página efetivamente lida. O jogo da sessão vem no evento (`game`): o retrieval fica restrito à pasta daquele jogo (`openwiki/<game-slug>/`), então o mesmo agente dá dicas de Super Mario World e de Sonic the Hedgehog sem misturar as wikis. As regras determinísticas (`PlayerProfiler`, `ProgressionAdvisor`) não mudam e não conhecem LLM.
 
 ## Estrutura
 
@@ -45,9 +45,11 @@ uv run --project agents/world-advisor agents/world-advisor
 
 # terminal 3 — demo (o próprio Demo já abre um observador)
 npm run demo -- fita=completionist
+# ou o segundo jogo:
+npm run demo -- jogo=sonic-the-hedgehog fita=completionist
 ```
 
-O console e o observador mostram `game/recommendations` de `progression-advisor` e de `world-advisor`. O agente publica no máximo uma dica por `(sessionId, perfil)`; se o modelo citar página fora do retrieval, se o MCP/LLM falhar ou se a chave estiver ausente, nenhuma recomendação é publicada. O retry é único (falha fechada).
+O console e o observador mostram `game/recommendations` de `progression-advisor` e de `world-advisor`. O agente publica no máximo uma dica por `(sessionId, jogo, perfil)`; se o modelo citar página fora do retrieval, se o MCP/LLM falhar ou se a chave estiver ausente, nenhuma recomendação é publicada. O retry é único (falha fechada).
 
 A fita dura ~1,85 s em `speed=1`, enquanto uma chamada ao modelo pode levar alguns segundos. Para ver a dica do agente no próprio console da demo, rode `npm run demo -- fita=completionist speed=0.1` (ou mantenha o observador `mqttx sub` aberto depois que a demo terminar).
 
@@ -62,9 +64,11 @@ O payload segue o envelope do `@nestjs/microservices` usado pelo restante de `ga
     "type": "game/recommendations",
     "sessionId": "completionist-demo",
     "ts": 500,
+    "game": "super-mario-world",
     "data": {
       "source": "world-advisor",
       "profile": "completionist",
+      "game": "super-mario-world",
       "message": "dica em português do Brasil",
       "evidence": { "wikiPage": "openwiki/super-mario-world/...md", "events": ["game/profile_changed"] }
     }
