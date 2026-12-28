@@ -6,6 +6,11 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 RECOMMENDATIONS_TOPIC = "game/recommendations"
+DEFAULT_GAME = "super-mario-world"
+GAME_NAMES = {
+    "super-mario-world": "Super Mario World",
+    "sonic-the-hedgehog": "Sonic the Hedgehog",
+}
 
 
 @dataclass(frozen=True)
@@ -14,6 +19,8 @@ class GameEvent:
     sessionId: str
     ts: int
     data: dict[str, Any]
+    # Slug do jogo da sessão; eventos antigos sem o campo são do Mario.
+    game: str = DEFAULT_GAME
 
 
 @dataclass(frozen=True)
@@ -34,6 +41,7 @@ class RecommendationData:
     profile: str
     message: str
     evidence: Evidence
+    game: str = DEFAULT_GAME
 
 
 def recommendation_event(event: GameEvent, data: RecommendationData) -> GameEvent:
@@ -42,4 +50,5 @@ def recommendation_event(event: GameEvent, data: RecommendationData) -> GameEven
         sessionId=event.sessionId,
         ts=event.ts,
         data=asdict(data),
+        game=data.game,
     )

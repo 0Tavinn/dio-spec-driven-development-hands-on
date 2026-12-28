@@ -21,6 +21,7 @@ Em conflito entre código e documentos, **os documentos vencem** — e devem ser
 - [x] **Etapa 05 — concluída** (`v0.5`): demo in-memory — 3 fitas JSON (casual/completionist/speedrunner), runner com `--speed`, console com a origem/evidência (Issue #27 fechada)
 - [x] **Etapa 06 — concluída** (`v0.6`): upgrade NestJS 11 → 12 (ESM-only, Standard Schema) — a observabilidade nativa (`@nestjs/observe`) fica disponível para quando o projeto precisar
 - [x] **Etapa 07 — concluída** (`v0.7`): transporte MQTT real (Issue #35, ticket #36) — EMQX 5 via podman compose, `MqttEventBus` sobre `@nestjs/microservices` (QoS 1 + `drain`), `npm run demo` com observador MQTTX; `@nestjs/event-emitter` removido do runtime, testes com double do contrato — ver [ADR-0001](./docs/adr/0001-mqtt-emqx.md)
+- [x] **Etapa 09 — concluída** (`v0.9`, fork): **segundo jogo — Sonic the Hedgehog** ao lado do Mario, sem duplicar o motor. Wiki `openwiki/sonic-the-hedgehog/` (40 páginas), fronteira `GameDefinition` em `src/domain/games/`, envelope com `game`, 3 fitas por jogo em `src/game/fitas/<game-slug>/`, demo com `jogo=<slug>`, WorldAdvisor restrito à wiki do jogo da sessão, regra do segredo faltante do completionist e boss derrotado avançando o objetivo. Suíte: 48 testes TS + 20 Python, `check:wiki` com 79 páginas — ver [ADR-0003](./docs/adr/0003-segundo-jogo-sonic.md) e a spec/tickets nas Issues deste fork.
 - [x] **Etapa 08 — concluída** (`v0.8`): `WorldAdvisor` em Python (Issue #38, tickets #39/#40) — agente separado assinando só `game/profile_changed`, retrieval MCP da prosa da wiki, LangChain/OpenRouter (Gemma 4 31B pago) com structured output, publicação em `game/recommendations` com `evidence.wikiPage` real e falha fechada; fakes de MCP/LLM/barramento na suíte — ver [ADR-0002](./docs/adr/0002-world-advisor-python-mcp.md) e [README do agente](./agents/world-advisor/README.md)
 
 ## Fluxo de trabalho por etapa
@@ -31,7 +32,7 @@ Em conflito entre código e documentos, **os documentos vencem** — e devem ser
 
 ## Decisões vinculantes (não reabrir sem o Thiago)
 
-- **Jogo**: Super Mario World. Vocabulário Mario em código, wiki e glossário — *Avoid*: "quest", "batalha" (são `level`, `boss_engaged`, power-ups).
+- **Jogos**: Super Mario World e Sonic the Hedgehog, lado a lado no mesmo processo. O motor de regras não cita nenhum jogo: o específico é dado (wiki `openwiki/<game-slug>/`, fitas por jogo) + a declaração `GameDefinition`. Vocabulário de cada jogo na wiki e no glossário — *Avoid*: "quest", "batalha" (são `level`, `boss_engaged`, power-ups/monitores). Jogo novo = pasta na wiki + entrada em `GAME_DEFINITIONS`, sem regra nova (ADR-0003).
 - **Camada de conhecimento única**: `openwiki/` no formato OKF v0.2, commitada, **organizada por jogo** (`openwiki/<game-slug>/` — jogo novo = pasta nova). O motor de regras consome o **frontmatter** (via knowledge-loader); o agente consome a **prosa**. Não criar `graph.ts` paralelo. **A wiki contém apenas conhecimento de jogo** — nada de documentação de projeto.
 - **LLM só no WorldAdvisor**: `PlayerProfiler` e `ProgressionAdvisor` são regras puras, determinísticos e testáveis. Non-goal: agente reagir a cada evento. O `WorldAdvisor` é um processo Python separado (`agents/world-advisor/`): assina só `game/profile_changed`, consulta a prosa da wiki via MCP e publica dica em pt-BR com `evidence.wikiPage` efetivamente lida — nunca inventa página, nunca publica em falha. Modelo default `google/gemma-4-31b-it` (pago) via OpenRouter; ver [ADR-0002](./docs/adr/0002-world-advisor-python-mcp.md).
 - **Perfis**: `casual`, `completionist`, `speedrunner` — inferidos por agregação de eventos (com timestamps), publicados como `game/profile_changed`.
@@ -45,7 +46,7 @@ Em conflito entre código e documentos, **os documentos vencem** — e devem ser
 
 ### Issue tracker
 
-Issues and specs live as **GitHub Issues** on this repository (público; `gh` CLI). Spec = issue-pai do estágio; tickets = sub-issues com dependências nativas. Cada ticket tem um PR próprio, merged em ordem com `Closes #N`; a branch é removida após o merge. See `docs/agents/issue-tracker.md`.
+Issues and specs live as **GitHub Issues** on this repository — o fork `0Tavinn/dio-spec-driven-development-hands-on` (público; `gh` CLI). A spec do segundo jogo e seus tickets vivem aqui, não no repositório do Expert. Spec = issue-pai do estágio; tickets = sub-issues com dependências nativas. Cada ticket tem um PR próprio, merged em ordem com `Closes #N`; a branch é removida após o merge. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

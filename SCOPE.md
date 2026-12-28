@@ -45,6 +45,7 @@ O jogo é **Super Mario World** (reconhecimento imediato da plateia, pré-requis
 | 15 | Gatilho do agente | Assina **somente** `game/profile_changed`; dedupe em memória por `(sessionId, profile)` | Non-goal: reagir a telemetria/cada evento; uma dica por perfil distinto por sessão |
 | 16 | Evidência do agente | `openwiki_search`/`openwiki_read` via MCP stdio no escopo `super-mario-world` (até `WORLD_ADVISOR_MAX_PAGES` páginas); `wikiPage` deve ser página lida, senão descarta; falha fechada com no máximo um retry | Nunca inventar segredo; sem publicação sem evidência real |
 | 17 | Contrato de recomendação | `game/recommendations` aceita `source: "progression-advisor"` e `"world-advisor"`; `evidence.wikiPage` obrigatório e `events: string[]` opcional | Uma saída só para as duas origens, contrastáveis na mesma fita |
+| 18 | Segundo jogo | Sonic the Hedgehog (1991) ao lado do Mario, mesmo processo e mesmo motor; envelope ganha `game`, fronteira é a `GameDefinition` declarativa + wiki por jogo; ver [ADR-0003](./docs/adr/0003-segundo-jogo-sonic.md) | Gating de coleta (anel gigante/Chaos Emeralds) contrasta com o gating de caminho do Mario e prova a fronteira |
 
 ## 5. Non-goals (explícitos nas specs)
 
@@ -68,6 +69,7 @@ O desenvolvimento acontece em **10 estágios** (que organizam as issues) e em **
 | 06 | issue do estágio | **Upgrade NestJS 11 → 12**: os `@nestjs/*` na v12 (ESM-only — nosso `type: module` ✓), o migration guide revisado (hook ordering, lifecycle), a suíte verde; a **observabilidade nativa** (`@nestjs/observe`) fica disponível para quando o projeto precisar | Offline | `v0.6` ✅ |
 | 07 | #35 (ticket #36) | **Migração MQTT**: EMQX 5 via podman compose, `MqttEventBus` sobre `@nestjs/microservices`, QoS 1 + drenagem, `npm run demo` com observador MQTTX; in-memory removido | Gravado ao vivo | `v0.7` ✅ |
 | 08 | #38 (tickets #39/#40) | **WorldAdvisor**: agente Python separado (MQTT + MCP + OpenRouter), dica em pt-BR com `evidence.wikiPage` real, fakes na suíte, docs/ADR 0002 | Gravado ao vivo | `v0.8` ✅ |
+| 09 | spec/tickets nas Issues do fork | **Segundo jogo (Sonic)**: wiki `openwiki/sonic-the-hedgehog/`, `GameDefinition` como fronteira, motor genérico, 3 fitas por jogo, demo com `jogo=`, WorldAdvisor por jogo, ADR-0003 | Desafio de evolução (fork) | `v0.9` ✅ |
 - O projeto é este repositório; **cada ticket = branch + PR** com `Closes #N`; o merge acontece no fechamento do ticket e a branch é removida — os PRs merged, em ordem, são a evolução do curso.
 - O estágio 07 substitui o barramento in-memory das etapas 02–05 por MQTT real; o estágio 08 acrescenta o agente Python como processo separado, sem tocar nas regras determinísticas; os estágios seguintes são definidos em sessão de trabalho.
 - `@setup-matt-pocock-skills` na raiz ✅ (tracker **GitHub Issues**, labels de triagem, single-context).

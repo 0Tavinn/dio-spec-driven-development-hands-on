@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-Issues and specs for this project live as **GitHub Issues** on `thpoiani/dio-spec-driven-development-hands-on` (repo público — os alunos enxergam specs, tickets e PRs). Use the `gh` CLI for all operations.
+Issues and specs for this project live as **GitHub Issues** on `0Tavinn/dio-spec-driven-development-hands-on` — o fork onde o desafio de evolução (segundo jogo) é entregue. O repositório do Expert (`thpoiani/dio-spec-driven-development-hands-on`) é só a origem do fork: spec e tickets novos vão para o fork, nunca para o upstream. Use the `gh` CLI for all operations.
 
 ## Conventions
 

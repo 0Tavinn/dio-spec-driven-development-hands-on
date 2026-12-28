@@ -120,3 +120,48 @@ def test_model_failure_does_not_publish() -> None:
     WorldAdvisor(retriever, model, bus).advise(profile_changed())
 
     assert bus.published == []
+
+
+SONIC_PAGE = "openwiki/sonic-the-hedgehog/levels/marble-act-1.md"
+
+
+def test_sonic_profile_changed_searches_sonic_wiki_and_publishes_game() -> None:
+    retriever = FakeWikiRetriever({SONIC_PAGE: "# Marble Act 1\nAnel gigante com 50 anéis."})
+    model = FakeAdviceModel(
+        RecommendationDraft(
+            message="Feche 50 anéis antes da placa para pegar o anel gigante.",
+            wikiPage=SONIC_PAGE,
+        )
+    )
+    bus = FakeEventBus()
+
+    WorldAdvisor(retriever, model, bus).advise(
+        profile_changed(game="sonic-the-hedgehog")
+    )
+
+    assert retriever.games == ["sonic-the-hedgehog"]
+    assert "Sonic the Hedgehog" in retriever.queries[0]
+    assert model.game_names == ["Sonic the Hedgehog"]
+    assert len(bus.published) == 1
+    assert bus.published[0].game == "sonic-the-hedgehog"
+    assert bus.published[0].data["game"] == "sonic-the-hedgehog"
+    assert bus.published[0].data["evidence"]["wikiPage"] == SONIC_PAGE
+
+
+def test_dedupe_is_per_game() -> None:
+    retriever = FakeWikiRetriever({PAGE: "# Forest\nSaída secreta.", SONIC_PAGE: "# Marble\nAnéis."})
+    bus = FakeEventBus()
+    advisor = WorldAdvisor(
+        retriever,
+        FakeAdviceModel(RecommendationDraft(message="Dica.", wikiPage=PAGE)),
+        bus,
+    )
+
+    advisor.advise(profile_changed(profile="casual"))
+    advisor.advise(profile_changed(profile="casual", ts=124, game="sonic-the-hedgehog"))
+    advisor.advise(profile_changed(profile="casual", ts=125))
+
+    assert [event.game for event in bus.published] == [
+        "super-mario-world",
+        "sonic-the-hedgehog",
+    ]

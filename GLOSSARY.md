@@ -1,10 +1,10 @@
 # GLOSSARY · Game Copilot
 
-Vocabulário canônico do domínio (Super Mario World). Os termos daqui ligam **identificadores em código**, nomes de eventos, páginas da wiki e documentação. A coluna *Avoid* é uma regra de naming: reviewers a aplicam também a nomes de variáveis, tipos e tópicos.
+Vocabulário canônico do domínio (Super Mario World e Sonic the Hedgehog). Os termos daqui ligam **identificadores em código**, nomes de eventos, páginas da wiki e documentação. A coluna *Avoid* é uma regra de naming: reviewers a aplicam também a nomes de variáveis, tipos e tópicos.
 
 | Termo | Sentido | Uso em código | Avoid |
 |---|---|---|---|
-| **fita de playthrough** | Sequência de entradas com `delayMs` que simula uma sessão de jogo | `src/game/fitas/<perfil>.json`, `parseFita`, `runPlaythrough` | "cenario", "script de teste" |
+| **fita de playthrough** | Sequência de entradas com `delayMs` que simula uma sessão de jogo | `src/game/fitas/<game-slug>/<perfil>.json`, `parseFita`, `runPlaythrough` | "cenario", "script de teste" |
 | **telemetria de gameplay** | Eventos publicados pelo jogo (ou pela fita) com `{ type, sessionId, ts, data }` | `GameEvent`, `game/telemetry/*` | "log", "clickstream" |
 | **tópico** | Nome do canal MQTT; igual a `event.type` | `GameTopic`, `GAME_TOPIC` | "canal", "rota" |
 | **barramento de eventos** | A seam `EventBusService` (`publish` / `subscribe` / `drain`), independente do transporte | `EventBusService`, `MqttEventBus` | "fila", "event emitter" |
@@ -19,11 +19,15 @@ Vocabulário canônico do domínio (Super Mario World). Os termos daqui ligam **
 | **recomendação (recommendation)** | Saída textual do sistema para o jogador: regra determinística ou dica do agente, sempre com `source` e `evidence` | `game/recommendations`, `RecommendationData`, `RecommendationDraft` | "dica solta", "sugestão" |
 | **evidência** | Origem da recomendação: `wikiPage` obrigatório (página efetivamente lida) e `events` opcional | `evidence` no payload de `game/recommendations` | "citation", "debug info" |
 | **WorldAdvisor** | Consumidor inteligente com LLM: assina só `game/profile_changed`, faz retrieval via MCP e publica recomendação com evidência real — fora do caminho determinístico | `agents/world-advisor/`, `WorldAdvisor`, `game/recommendations` | "agente reativo por evento", "LLM nas regras" |
+| **GameDefinition** | Declaração por jogo que separa o motor comum do específico: área inicial, áreas opcionais, tag do power-up de boss e vocabulário das mensagens | `src/domain/games/game-definition.ts`, `GAME_DEFINITIONS` | "config solta", "if por jogo no motor" |
+| **zona / ato** | Vocabulário do Sonic para `area`/`level`: 6 zonas de 3 atos + Final Zone | `openwiki/sonic-the-hedgehog/`, `area_entered`, `level_started` | "mundo/fase" falando do Sonic |
+| **anel gigante / Special Stage** | Gating de coleta do Sonic: 50 anéis no fim do Ato 1/2 abrem o Special Stage da Chaos Emerald | `exit: "special-stage"`, páginas `unlocks/` | "portal", "fase bônus" |
+| **monitor** | Power-up do Sonic (escudo, invencibilidade, tênis, vida extra, 10 anéis), quebrado ao passar | páginas `power-ups/` do Sonic, `inventory_opened` com `collect` | "item de inventário" |
 | **double** | Implementação síncrona do contrato usada só nos testes (não é transporte) | `tests/helpers/event-bus-double.ts` | "mock do broker", "fake MQTT" |
 
 Regras vinculantes:
 
-- **Avoid "quest" e "batalha"** — o domínio é Mario: `level`, `boss_engaged`, power-ups.
+- **Avoid "quest" e "batalha"** — o domínio é Mario e Sonic: `level`, `boss_engaged`, power-ups/monitores.
 - O **frontmatter da wiki é a única camada estruturada** de conhecimento — não existe `graph.ts` paralelo.
 - `PlayerProfiler` e `ProgressionAdvisor` são regras puras; LLM apenas no `WorldAdvisor`.
 - `evidence.wikiPage` só aponta para página efetivamente lida; o `WorldAdvisor` descarta a recomendação se o modelo citar uma página inventada.

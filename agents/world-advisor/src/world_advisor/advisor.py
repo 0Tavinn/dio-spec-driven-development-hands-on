@@ -8,6 +8,8 @@ from typing import TypeVar
 
 from .contracts import AdviceModel, EventBus, WikiRetriever
 from .models import (
+    DEFAULT_GAME,
+    GAME_NAMES,
     Evidence,
     GameEvent,
     RecommendationData,
@@ -31,7 +33,7 @@ class WorldAdvisor:
         self._model = model
         self._bus = bus
         self._max_pages = max_pages
-        self._seen: set[tuple[str, str]] = set()
+        self._seen: set[tuple[str, str, str]] = set()
         bus.subscribe(PROFILE_CHANGED_TOPIC, self.advise)
 
     @staticmethod
@@ -49,12 +51,14 @@ class WorldAdvisor:
             return
 
         profile = event.data["profile"]
-        key = (event.sessionId, profile)
+        game = event.game or event.data.get("game") or DEFAULT_GAME
+        game_name = GAME_NAMES.get(game, game)
+        key = (event.sessionId, game, profile)
         if key in self._seen:
             return
 
-        query = f"perfil {profile} super mario world"
-        pages = self._attempt(lambda: self._retriever.search(query))
+        query = f"perfil {profile} {game_name}"
+        pages = self._attempt(lambda: self._retriever.search(query, game))
         if pages is None:
             return
 
@@ -65,7 +69,7 @@ class WorldAdvisor:
                 return
             contents[page] = text
 
-        draft = self._attempt(lambda: self._model.generate(profile, contents))
+        draft = self._attempt(lambda: self._model.generate(profile, contents, game_name))
         if draft is None or draft.wikiPage not in contents:
             return
 
@@ -78,6 +82,7 @@ class WorldAdvisor:
                     profile=profile,
                     message=draft.message,
                     evidence=Evidence(wikiPage=draft.wikiPage, events=[event.type]),
+                    game=game,
                 ),
             )
         )

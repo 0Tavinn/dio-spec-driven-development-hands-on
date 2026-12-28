@@ -57,9 +57,9 @@ Princípios:
 
 ### 2.1 `playthrough-runner` (a "fita" do jogo)
 
-- Lê uma fita JSON (`src/game/fitas/<perfil>.json`) com `delayMs`, `topic` e `data`, e publica cada entrada no `EventBus` com o `ts` acumulado da sessão, respeitando `delayMs ÷ speed`. Cada publicação é drenada antes da próxima para preservar a ordem observável.
+- Lê uma fita JSON (`src/game/fitas/<game-slug>/<perfil>.json`, com `sessionId`, `game` e `entries`) com `delayMs`, `topic` e `data`, e publica cada entrada no `EventBus` com o `ts` acumulado da sessão e o `game` da fita, respeitando `delayMs ÷ speed`. Cada publicação é drenada antes da próxima para preservar a ordem observável.
 - Representa o "jogo rodando" — no mundo real, seria o componente que captura a telemetria da tela de jogo (fora de escopo).
-- 3 fitas oficiais: `casual.json`, `completionist.json`, `speedrunner.json` (§6).
+- 3 fitas oficiais por jogo: `casual.json`, `completionist.json`, `speedrunner.json` em `super-mario-world/` e em `sonic-the-hedgehog/` (§6).
 
 ### 2.2 `event-bus` (a seam do sistema)
 
@@ -92,7 +92,7 @@ Princípios:
 ### 2.5 `world-advisor` (agente Python, fora do caminho determinístico)
 
 - Processo separado em `agents/world-advisor/`, conectado ao mesmo EMQX. Assina **somente** `game/profile_changed` — telemetria não dispara o agente.
-- Retrieval da prosa da wiki via MCP stdio (`openwiki mcp --host opencode`): `openwiki_search` no escopo `super-mario-world` e `openwiki_read` de até `WORLD_ADVISOR_MAX_PAGES` páginas/seções.
+- Retrieval da prosa da wiki via MCP stdio (`openwiki mcp --host opencode`): `openwiki_search` no escopo do jogo da sessão (`openwiki/<game-slug>/`, vindo do `game` do `profile_changed`) e `openwiki_read` de até `WORLD_ADVISOR_MAX_PAGES` páginas/seções.
 - `AdviceModel` usa LangChain/`ChatOpenAI` sobre OpenRouter (`google/gemma-4-31b-it` por default) com structured output Pydantic (`message` + `wikiPage`) e prompt em pt-BR.
 - Publica `game/recommendations` com `source: "world-advisor"`, `evidence.wikiPage` **exatamente igual** a uma página lida no retrieval e `events: ["game/profile_changed"]`. Página inventada, retrieval/LLM falhando ou perfil repetido na sessão (dedupe em memória por `(sessionId, profile)`) → **não publica** (falha fechada, no máximo um retry).
 - As regras de `PlayerProfiler` e `ProgressionAdvisor` não conhecem LLM, MCP nem o agente: o contrato de eventos é a única interface entre eles.
@@ -159,7 +159,8 @@ dio-spec-driven-development-hands-on/
 ├── openwiki/                        # base de conhecimento dos jogos (OKF v0.2)
 │   ├── INSTRUCTIONS.md              # brief: apenas conhecimento de jogo, multi-jogo
 │   ├── quickstart.md                # índice dos jogos + retrieval
-│   └── super-mario-world/           # um jogo por pasta (slug do título)
+│   ├── super-mario-world/           # um jogo por pasta (slug do título)
+│   └── sonic-the-hedgehog/          # segundo jogo: zonas, atos, monitores, Special Stages
 │       ├── schema.md                # tipos de página e campos do jogo
 │       ├── world-map.md             # esqueleto curado + gating
 │       ├── areas/ · levels/ · power-ups/ · bosses/ · switch-palaces/
@@ -189,13 +190,13 @@ dio-spec-driven-development-hands-on/
 
 | Tipo | Payload (`data`) | Notas |
 |---|---|---|
-| `area_entered` | `{ area: AreaId }` | areas: `yoshis-island`, `donut-plains`, `forest-of-illusion`, `chocolate-island`, `valley-of-bowser`, `star-road`, `special-zone` |
-| `level_started` | `{ level: LevelId }` | |
-| `level_completed` | `{ level: LevelId, exit: "normal" \| "secret" \| "keyhole", durationMs: number }` | `durationMs` alimenta o sinal de speedrunner |
-| `inventory_opened` | `{ reason: "check" \| "collect" }` | sinal de perfil |
-| `boss_engaged` | `{ boss: BossId, level: LevelId }` | castelos/fortalezas |
+| `area_entered` | `{ area: AreaId }` | área/zona do jogo da sessão (Mario: `yoshis-island`...; Sonic: `green-hill`...) — o conjunto válido vive na wiki |
+| `level_started` | `{ level: LevelId }` | fase (Mario) ou ato (Sonic) |
+| `level_completed` | `{ level: LevelId, exit: "normal" \| "secret" \| "keyhole" \| "special-stage", durationMs: number }` | `durationMs` alimenta o sinal de speedrunner; saída não-normal é o sinal de segredo/coleta |
+| `inventory_opened` | `{ reason: "check" \| "collect" }` | sinal de perfil; no Sonic, `collect` = monitor quebrado, `check` = conferir anéis/tempo |
+| `boss_engaged` | `{ boss: BossId, level: LevelId }` | castelos/fortalezas (Mario), Ato 3/Final Zone (Sonic) |
 
-Envelope comum de todo evento: `{ type, sessionId, ts, data }`. No fio MQTT, `@nestjs/microservices` o transporta como `{ pattern: event.type, data: event }` (`ClientProxy.emit`); o adaptador Python do `WorldAdvisor` desembrulha esse envelope ao receber e o reconstrói ao publicar — é o que faz a ponte `@EventPattern("game/#")` entregar a recomendação ao console.
+Envelope comum de todo evento: `{ type, sessionId, ts, game?, data }` — `game` é o slug do jogo da sessão (ausente = `super-mario-world`, compatibilidade com fitas antigas) e é o que roteia a sessão para o `KnowledgeIndex` certo. A fronteira motor/jogo é a `GameDefinition` declarativa (`src/domain/games/game-definition.ts`); ver [ADR-0003](./docs/adr/0003-segundo-jogo-sonic.md). No fio MQTT, `@nestjs/microservices` o transporta como `{ pattern: event.type, data: event }` (`ClientProxy.emit`); o adaptador Python do `WorldAdvisor` desembrulha esse envelope ao receber e o reconstrói ao publicar — é o que faz a ponte `@EventPattern("game/#")` entregar a recomendação ao console.
 
 ### 4.2 Eventos derivados
 
@@ -246,7 +247,7 @@ Power-ups como "equipamento": **Cape Feather** (voo — ideal para castelos), **
 | **completionist.ts** | Secret exits, Switch Palaces, Dragon Coins, inventário constante, revisita áreas | Perfil `completionist`; dicas do que falta coletar por área; caminho para a Star Road |
 | **speedrunner.ts** | Deltas curtos, direto aos castelos (Iggy → Ludwig → Roy → Wendy → Larry), zero desvios | Perfil `speedrunner`; ProgressionAdvisor dá o próximo objetivo; a leitura rica da wiki complementa a rota |
 
-`npm run demo -- fita=casual` sobe o EMQX, espera o MQTTX confirmar a subscrição, publica a fita no broker e imprime as recomendações no console enquanto os eventos aparecem no MQTTX. A fita padrão é `casual`; `speed=<n>` acelera os delays. Para ver as duas origens na mesma fita, inicie o `world-advisor` antes da demo (instruções em [`agents/world-advisor/README.md`](./agents/world-advisor/README.md)): o observador `mqttx sub -t 'game/#'` mostra `progression-advisor` e `world-advisor` publicando em `game/recommendations`.
+`npm run demo -- fita=casual` sobe o EMQX, espera o MQTTX confirmar a subscrição, publica a fita no broker e imprime as recomendações no console enquanto os eventos aparecem no MQTTX. A fita padrão é `casual`, o jogo padrão é `super-mario-world` (`jogo=sonic-the-hedgehog` roda o segundo jogo); `speed=<n>` acelera os delays. Saída real das fitas dos dois jogos em `docs/evidencias/demo-dois-jogos.txt`. Para ver as duas origens na mesma fita, inicie o `world-advisor` antes da demo (instruções em [`agents/world-advisor/README.md`](./agents/world-advisor/README.md)): o observador `mqttx sub -t 'game/#'` mostra `progression-advisor` e `world-advisor` publicando em `game/recommendations`.
 
 ## 7. Testes
 
