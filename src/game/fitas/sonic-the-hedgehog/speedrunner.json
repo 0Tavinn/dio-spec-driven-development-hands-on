@@ -1,0 +1,107 @@
+{
+  "sessionId": "sonic-speedrunner-demo",
+  "game": "sonic-the-hedgehog",
+  "entries": [
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "green-hill"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-1"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-1",
+        "exit": "normal",
+        "durationMs": 32000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-2"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-2",
+        "exit": "normal",
+        "durationMs": 38000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-3"
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/boss_engaged",
+      "data": {
+        "boss": "robotnik-green-hill",
+        "level": "green-hill-act-3"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-3",
+        "exit": "normal",
+        "durationMs": 45000
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "marble"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "marble-act-1"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "marble-act-1",
+        "exit": "normal",
+        "durationMs": 42000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "marble-act-3"
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/boss_engaged",
+      "data": {
+        "boss": "robotnik-marble",
+        "level": "marble-act-3"
+      }
+    }
+  ]
+}

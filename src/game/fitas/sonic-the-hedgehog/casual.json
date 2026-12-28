@@ -1,0 +1,144 @@
+{
+  "sessionId": "sonic-casual-demo",
+  "game": "sonic-the-hedgehog",
+  "entries": [
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "green-hill"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-1"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-1",
+        "exit": "normal",
+        "durationMs": 150000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-2"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-2",
+        "exit": "normal",
+        "durationMs": 165000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "green-hill-act-3"
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/boss_engaged",
+      "data": {
+        "boss": "robotnik-green-hill",
+        "level": "green-hill-act-3"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "green-hill-act-3",
+        "exit": "normal",
+        "durationMs": 140000
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "marble"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "marble-act-1"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "marble-act-1",
+        "exit": "normal",
+        "durationMs": 195000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/inventory_opened",
+      "data": {
+        "reason": "check"
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/area_entered",
+      "data": {
+        "area": "labyrinth"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "labyrinth-act-1"
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/inventory_opened",
+      "data": {
+        "reason": "check"
+      }
+    },
+    {
+      "delayMs": 300,
+      "topic": "game/telemetry/level_completed",
+      "data": {
+        "level": "labyrinth-act-1",
+        "exit": "normal",
+        "durationMs": 260000
+      }
+    },
+    {
+      "delayMs": 150,
+      "topic": "game/telemetry/level_started",
+      "data": {
+        "level": "labyrinth-act-3"
+      }
+    },
+    {
+      "delayMs": 200,
+      "topic": "game/telemetry/boss_engaged",
+      "data": {
+        "boss": "robotnik-labyrinth",
+        "level": "labyrinth-act-3"
+      }
+    }
+  ]
+}

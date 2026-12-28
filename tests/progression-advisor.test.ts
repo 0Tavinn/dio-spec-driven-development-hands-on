@@ -58,13 +58,13 @@ const FIXTURE_INDEX: KnowledgeIndex = {
     ]),
     level("wendys-castle", "forest-of-illusion", "main", true, [{ kind: "normal", goesTo: "chocolate-island-1" }]),
   ],
-  switchPalaces: [],
+  unlocks: [],
   powerUps: [
     { id: "cape-feather", name: "Cape Feather", effect: "voo planado", recommendedFor: ["castelos"] },
   ],
   bosses: [
-    { id: "iggy", name: "Iggy", castle: "iggys-castle", defeatedUnlocks: ["donut-plains"] },
-    { id: "wendy", name: "Wendy", castle: "wendys-castle", defeatedUnlocks: ["chocolate-island-1"] },
+    { id: "iggy", name: "Iggy", arena: "iggys-castle", defeatedUnlocks: ["donut-plains"] },
+    { id: "wendy", name: "Wendy", arena: "wendys-castle", defeatedUnlocks: ["chocolate-island-1"] },
   ],
 };
 

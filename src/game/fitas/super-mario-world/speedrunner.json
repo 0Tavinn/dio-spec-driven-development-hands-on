@@ -1,5 +1,6 @@
 {
   "sessionId": "speedrunner-demo",
+  "game": "super-mario-world",
   "entries": [
     {
       "delayMs": 0,

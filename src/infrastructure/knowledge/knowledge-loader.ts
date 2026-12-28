@@ -7,7 +7,7 @@ import {
   type KnowledgeIndex,
   type KnowledgeLevel,
   type KnowledgePowerUp,
-  type KnowledgeSwitchPalace,
+  type KnowledgeUnlock,
 } from "../../domain/knowledge/knowledge-index.js";
 
 export class KnowledgeLoaderError extends Error {
@@ -17,20 +17,27 @@ export class KnowledgeLoaderError extends Error {
   }
 }
 
+// As pastas de entidades são o schema comum a todos os jogos. O vocabulário
+// de cada jogo vive no `type`/`kind` da página: switch-palace (Mario) e
+// unlock (Sonic) são o mesmo mecanismo de desbloqueio no índice.
 const ENTITY_DIRS = [
   "areas",
   "levels",
   "power-ups",
   "bosses",
   "switch-palaces",
+  "unlocks",
 ] as const;
 
 const REQUIRED_FIELDS: Record<string, readonly string[]> = {
   area: ["id", "name", "order", "unlocks"],
   level: ["id", "name", "area", "kind", "exits", "prerequisites", "rewards", "boss"],
   "switch-palace": ["id", "name", "unlocks"],
+  unlock: ["id", "name", "unlocks"],
   "power-up": ["id", "name", "effect", "recommendedFor"],
-  boss: ["id", "name", "castle", "defeatedUnlocks"],
+  // A fase do confronto é `castle` no Mario e `arena` no Sonic; a presença
+  // de uma das duas é validada em loadKnowledge, não aqui.
+  boss: ["id", "name", "defeatedUnlocks"],
 };
 
 const TYPE_BY_DIR: Record<string, string> = {
@@ -39,6 +46,7 @@ const TYPE_BY_DIR: Record<string, string> = {
   "power-ups": "power-up",
   bosses: "boss",
   "switch-palaces": "switch-palace",
+  unlocks: "unlock",
 };
 
 function toCamel(key: string): string {
@@ -140,12 +148,38 @@ export function loadKnowledge(gameSlug: string, root = "openwiki"): KnowledgeInd
   const byType = (type: string) =>
     pages.filter((p) => p.type === type).map((p) => p.data);
 
+  const unlocks: KnowledgeUnlock[] = [
+    ...byType("switch-palace").map((data) => ({
+      ...(data as unknown as KnowledgeUnlock),
+      kind: "switch-palace",
+    })),
+    ...byType("unlock").map((data) => ({
+      ...(data as unknown as KnowledgeUnlock),
+      kind: typeof data["kind"] === "string" ? data["kind"] : "unlock",
+    })),
+  ];
+
+  const bosses: KnowledgeBoss[] = byType("boss").map((data) => {
+    const arena = data["arena"] ?? data["castle"];
+    if (typeof arena !== "string" || arena === "") {
+      throw new KnowledgeLoaderError(
+        `${join(gameDir, "bosses")}: boss "${String(data["id"])}" sem campo obrigatório "arena" (ou "castle")`,
+      );
+    }
+    return {
+      id: data["id"] as string,
+      name: data["name"] as string,
+      arena,
+      defeatedUnlocks: data["defeatedUnlocks"] as string[],
+    };
+  });
+
   return {
     game: gameSlug,
     areas: byType("area") as unknown as KnowledgeArea[],
     levels: byType("level") as unknown as KnowledgeLevel[],
-    switchPalaces: byType("switch-palace") as unknown as KnowledgeSwitchPalace[],
+    unlocks,
     powerUps: byType("power-up") as unknown as KnowledgePowerUp[],
-    bosses: byType("boss") as unknown as KnowledgeBoss[],
+    bosses,
   };
 }
